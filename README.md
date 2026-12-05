@@ -380,21 +380,8 @@ Potential future improvements include:
 ## 👨‍💻 Author
 
 **Deepankar Singh**
-
+3 rd CSE Student at MNIT
 GitHub: [@deepankarsingh106](https://github.com/deepankarsingh106)
 
 ---
 
-## 📄 License
-
-A license has not yet been selected for this project.
-
-A suitable open-source license can be added when the repository is ready for public reuse and distribution.
-
----
-
-## ⭐ Support
-
-If you find GraphMind interesting, consider giving the repository a star!
-
-Your feedback and suggestions are welcome.
