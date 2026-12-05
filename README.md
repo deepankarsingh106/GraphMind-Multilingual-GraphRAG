@@ -380,8 +380,9 @@ Potential future improvements include:
 ## 👨‍💻 Author
 
 **Deepankar Singh**
+
 3 rd CSE Student at MNIT
-GitHub: [@deepankarsingh106](https://github.com/deepankarsingh106)
+
 
 ---
 
