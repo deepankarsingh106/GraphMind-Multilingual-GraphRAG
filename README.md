@@ -141,18 +141,22 @@ GraphMind/
 
 ---
 
-## Installation and Setup
+## ⚙️ Installation and Setup
 
-### Prerequisites
+Follow these steps to set up and run GraphMind locally.
 
-Make sure you have installed:
+### 📋 Prerequisites
 
-- Python 3.10 or later
-- Node.js and npm
-- Git
-- Google Gemini API key
+Ensure the following tools are installed on your system:
 
-### 1. Clone the Repository
+- **Python 3.10+** – Backend development
+- **Node.js and npm** – Frontend development
+- **Git** – Version control
+- **Google Gemini API Key** – AI-powered response generation
+
+### 1️⃣ Clone the Repository
+
+Open your terminal and run:
 
 ```bash
 git clone https://github.com/deepankarsingh106/GraphMind-Multilingual-GraphRAG.git
@@ -160,7 +164,7 @@ git clone https://github.com/deepankarsingh106/GraphMind-Multilingual-GraphRAG.g
 cd GraphMind-Multilingual-GraphRAG
 ```
 
-### 2. Backend Setup
+### 2️⃣ Backend Setup
 
 Navigate to the backend directory:
 
@@ -168,72 +172,88 @@ Navigate to the backend directory:
 cd backend
 ```
 
-Create a virtual environment:
+Create a Python virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment on Windows:
+Activate the virtual environment (Windows):
 
 ```bash
 .venv\Scripts\activate
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
+### 3️⃣ Configure Environment Variables 🔐
 
-Create a `.env` file inside the `backend` directory.
+Create a `.env` file inside the `backend/` directory.
 
-Add your Gemini API key:
+Add your Google Gemini API key:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Replace the placeholder with your own API key.
+Replace `your_gemini_api_key` with your actual API key.
 
-**Important:** Never commit your `.env` file or expose your API key publicly.
+> 🔒 **Security Note:** Never commit your `.env` file or expose your API key publicly. Ensure it remains excluded through `.gitignore`.
 
-### 4. Start the Backend
+### 4️⃣ Start the Backend Server 🚀
 
-From the backend directory, run:
+From the `backend/` directory, run:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-The FastAPI backend will start on:
+Once started, the FastAPI backend will be available at:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-### 5. Frontend Setup
+### 5️⃣ Frontend Setup 💻
 
-Open a second terminal and navigate to the project root:
+Open a **new terminal** and navigate to the project root directory:
+
+```bash
+cd GraphMind-Multilingual-GraphRAG
+```
+
+Install frontend dependencies:
 
 ```bash
 npm install
 ```
 
-Start the frontend:
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed by Vite, usually:
+Once the server starts, open the URL displayed in your terminal (usually):
 
 ```text
 http://localhost:5173
 ```
 
+### 6️⃣ Access GraphMind 🎉
+
+Your application should now be running locally.
+
+| Service | Local URL |
+|---|---|
+| 🌐 Frontend | http://localhost:5173 |
+| ⚡ Backend | http://127.0.0.1:8000 |
+
+**Note:** Keep both terminal windows running while using the application.
 ---
 
 ## How It Works
