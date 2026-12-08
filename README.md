@@ -78,11 +78,21 @@ It enables users to upload documents, ask natural-language questions, retrieve r
 
 ---
 
-## Project Structure
+## Project Structure & Layout
+
+GraphMind follows a modular architecture that separates frontend components, backend services, and application logic. Each file has a specific responsibility, making the project easier to understand, maintain, and extend.
+
+- **`backend/`**: Contains the FastAPI backend, database operations, document retrieval pipeline, and knowledge graph construction logic.
+- **`src/components/`**: Contains reusable React components for chat, document management, graph visualization, navigation, and UI elements.
+- **`src/pages/`**: Contains the main application pages, including Dashboard, AI Assistant, Documents, Knowledge Graph, and Settings.
+- **`src/services/`**: Handles communication between the frontend and backend through API services.
+- **`src/data/`**: Contains sample data used by the frontend.
+- **`README.md`**: Provides project documentation, installation instructions, and usage information.
+
+This modular structure improves code organization, maintainability, and scalability while keeping the frontend and backend responsibilities clearly separated.
 
 ```text
 GraphMind/
-│
 ├── backend/
 │   ├── .env.example
 │   ├── database.py
