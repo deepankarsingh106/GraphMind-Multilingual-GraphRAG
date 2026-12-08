@@ -1,124 +1,87 @@
-# 🧠 GraphMind
-### Multilingual GraphRAG – Intelligent Knowledge Discovery System
+# GraphMind – Multilingual GraphRAG Knowledge Discovery System
 
-**GraphMind** is an AI-powered knowledge discovery system that helps users understand, search, and explore information across multiple documents.
+**GraphMind** is an AI-powered knowledge discovery application that combines Retrieval-Augmented Generation (RAG), vector search, and knowledge graphs to help users explore information from their documents.
 
-It combines Retrieval-Augmented Generation (RAG), vector search, knowledge graphs, and multilingual question answering to provide context-aware answers and discover meaningful relationships between information.
-
-The goal is to make document exploration more intelligent by combining traditional semantic retrieval with graph-based knowledge discovery.
+It enables users to upload documents, ask natural-language questions, retrieve relevant information, and explore connections between entities through an interactive knowledge graph. It also supports multilingual queries across English and Hindi content.
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
-### 📄 1. Document Intelligence
-- Upload PDF and TXT documents.
-- Extract text from uploaded documents.
-- Split documents into smaller chunks.
-- Generate semantic embeddings.
-- Retrieve relevant information using FAISS.
-
-### 🤖 2. AI-Powered Assistant
-- Ask natural-language questions about documents.
-- Generate context-aware answers using Google Gemini.
-- Retrieve relevant document passages.
-- Display source references for answers.
-
-### 🕸️ 3. Knowledge Graph Explorer
-- Extract entities from documents.
-- Identify relationships between entities.
-- Construct knowledge graphs using NetworkX.
-- Visualize relationships interactively using React Flow.
-- Explore connected entities and their source documents.
-
-### 🌐 4. Multilingual GraphRAG
-- Support English and Hindi queries.
-- Enable cross-language document retrieval.
-- Combine vector search with graph-based retrieval.
-- Generate multilingual, context-aware answers.
-- Highlight relevant relationships in the knowledge graph.
-
-*Note: Features are subject to implementation status. Refer to the development roadmap below for progress.*
+- **Document Management:** Upload and manage PDF and TXT documents.
+- **AI-Powered Assistant:** Ask questions and receive context-aware responses based on uploaded documents.
+- **Semantic Search:** Generate multilingual embeddings and retrieve relevant document chunks using FAISS.
+- **Knowledge Graph Generation:** Extract entities and relationships to construct an interconnected knowledge graph.
+- **Interactive Graph Explorer:** Visualize entities and their relationships through an interactive graph interface.
+- **Multilingual Support:** Work with English and Hindi documents and queries.
+- **Graph-Based Retrieval:** Combine vector search and graph context to improve information discovery.
+- **Source References:** Identify the documents used to generate AI responses.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-| Component | Technology |
+| Category | Technologies |
 |---|---|
-| Frontend | React.js |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Backend | Python |
-| API Framework | FastAPI |
-| Large Language Model | Google Gemini API |
-| Embedding Model | Sentence Transformers |
+| Frontend | React.js, Vite, Tailwind CSS |
+| Backend | Python, FastAPI |
+| AI Integration | Google Gemini API |
+| Embeddings | Sentence Transformers |
 | Vector Search | FAISS |
 | Knowledge Graph | NetworkX |
-| Graph Visualization | React Flow |
 | Database | SQLite |
-| PDF Processing | PyPDF |
-| Icons | Lucide React |
+| Graph Visualization | React Flow |
+| Document Processing | PyPDF |
+| Version Control | Git, GitHub |
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```text
                  USER
-                   |
-                   v
-             REACT FRONTEND
-                   |
-                   v
-               FASTAPI
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-    DOCUMENT UPLOAD     AI ASSISTANT
-          |                 |
-          v                 v
-     TEXT EXTRACTION   QUERY PROCESSING
-          |                 |
-          v                 v
-     TEXT CHUNKING     QUERY EMBEDDING
-          |                 |
-          v                 v
-     EMBEDDINGS        FAISS SEARCH
-          |                 |
-          v                 |
-     VECTOR STORE           |
-          |                 |
-          +--------+--------+
-                   |
-                   v
-             KNOWLEDGE GRAPH
-                   |
-                   v
-          GRAPH-BASED RETRIEVAL
-                   |
-                   v
-          CONTEXT GENERATION
-                   |
-                   v
-              GEMINI API
-                   |
-                   v
-             FINAL ANSWER
-                   |
-                   v
-                 USER
+                  |
+                  v
+          REACT FRONTEND
+                  |
+                  v
+           FASTAPI BACKEND
+                  |
+          DOCUMENT PROCESSING
+                  |
+          +-------+-------+
+          |               |
+          v               v
+    TEXT CHUNKING    ENTITY EXTRACTION
+          |               |
+          v               v
+    EMBEDDINGS       KNOWLEDGE GRAPH
+          |               |
+          v               v
+        FAISS          NETWORKX
+          |               |
+          +-------+-------+
+                  |
+                  v
+          HYBRID RETRIEVAL
+          (VECTOR + GRAPH)
+                  |
+                  v
+            GEMINI API
+                  |
+                  v
+          CONTEXTUAL ANSWER
+                  |
+                  v
+              USER
 ```
 
-*This represents the intended high-level architecture. Individual processing paths may differ in the current implementation.*
-
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
-GraphMind-Multilingual-GraphRAG/
+GraphMind/
 │
 ├── backend/
 │   ├── .env.example
@@ -168,17 +131,14 @@ GraphMind-Multilingual-GraphRAG/
 
 ---
 
-## ⚙️ Installation and Setup
-
-Follow these instructions to run GraphMind locally.
+## Installation and Setup
 
 ### Prerequisites
 
 Make sure you have installed:
 
-- Python 3.10+
-- Node.js
-- npm
+- Python 3.10 or later
+- Node.js and npm
 - Git
 - Google Gemini API key
 
@@ -186,11 +146,7 @@ Make sure you have installed:
 
 ```bash
 git clone https://github.com/deepankarsingh106/GraphMind-Multilingual-GraphRAG.git
-```
 
-Navigate to the project directory:
-
-```bash
 cd GraphMind-Multilingual-GraphRAG
 ```
 
@@ -202,187 +158,114 @@ Navigate to the backend directory:
 cd backend
 ```
 
-Create a Python virtual environment:
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the virtual environment.
-
-**Windows PowerShell:**
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-**Linux/macOS:**
+Activate the environment on Windows:
 
 ```bash
-source .venv/bin/activate
+.venv\Scripts\activate
 ```
 
-Install the required dependencies:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Environment Configuration
+### 3. Configure Environment Variables
 
-Create a `.env` file inside the backend directory.
+Create a `.env` file inside the `backend` directory.
 
-**Windows PowerShell:**
-
-```powershell
-Copy-Item .env.example .env
-```
-
-**Linux/macOS:**
-
-```bash
-cp .env.example .env
-```
-
-Add your Gemini API key and other required configuration to the `.env` file.
-
-Use the exact environment variable names expected by your backend code.
-
-Example:
+Add your Gemini API key:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-**Important:** Never upload your actual API key or `.env` file to GitHub.
+Replace the placeholder with your own API key.
+
+**Important:** Never commit your `.env` file or expose your API key publicly.
 
 ### 4. Start the Backend
 
-From the backend directory, execute:
+From the backend directory, run:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Backend:
+The FastAPI backend will start on:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-FastAPI documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
 ### 5. Frontend Setup
 
-Open a new terminal in the project root.
-
-Install dependencies:
+Open a second terminal and navigate to the project root:
 
 ```bash
 npm install
 ```
 
-Start the development server:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Frontend:
+Open the local URL displayed by Vite, usually:
 
 ```text
 http://localhost:5173
 ```
 
-Keep both frontend and backend servers running while using the application.
+---
+
+## How It Works
+
+1. **Document Upload:** Users upload PDF or TXT documents through the web interface.
+2. **Text Extraction:** The backend extracts text and divides it into smaller chunks.
+3. **Vector Embeddings:** Sentence Transformers generate semantic embeddings for document chunks.
+4. **Vector Indexing:** FAISS stores and retrieves relevant document chunks.
+5. **Knowledge Graph Construction:** Entities and their relationships are extracted and organized using NetworkX.
+6. **Question Processing:** User questions are processed through the retrieval pipeline.
+7. **Contextual Generation:** Relevant vector and graph context is used with Gemini to generate responses.
+8. **Knowledge Exploration:** Users can explore connected entities and relationships through the graph interface.
 
 ---
 
-## 🔄 Development Roadmap
+## Future Improvements
 
-GraphMind is being developed in three major stages.
-
-### Stage 1 – Document Intelligence and Basic RAG
-
-- [ ] PDF and TXT document upload.
-- [ ] Text extraction.
-- [ ] Document chunking.
-- [ ] Semantic embedding generation.
-- [ ] FAISS vector indexing.
-- [ ] Semantic document retrieval.
-- [ ] Gemini-powered question answering.
-- [ ] Source document references.
-
-### Stage 2 – Knowledge Graph Explorer
-
-- [ ] Entity extraction.
-- [ ] Relationship extraction.
-- [ ] Knowledge graph construction using NetworkX.
-- [ ] Interactive graph visualization.
-- [ ] Entity search and filtering.
-- [ ] Connected entity exploration.
-- [ ] Source document mapping.
-
-### Stage 3 – Multilingual GraphRAG
-
-- [ ] English and Hindi query support.
-- [ ] Multilingual embedding model integration.
-- [ ] Cross-language document retrieval.
-- [ ] Query entity identification.
-- [ ] Graph-based retrieval.
-- [ ] Combined vector and graph retrieval.
-- [ ] Context-aware answer generation.
-- [ ] Relationship path highlighting.
-
-### Final Phase – Testing and Deployment
-
-- [ ] End-to-end application testing.
-- [ ] Backend API testing.
-- [ ] Frontend responsiveness.
-- [ ] Error handling and validation.
-- [ ] Security review.
-- [ ] Performance improvements.
-- [ ] Production deployment.
-
----
-
-## 🔐 Security Considerations
-
-- Store API keys in environment variables.
-- Never commit `.env` files.
-- Keep `.env.example` free of real credentials.
-- Do not expose Gemini API keys in frontend code.
-- Exclude virtual environments and `node_modules` from Git.
-- Validate uploaded files before processing.
-- Handle uploaded documents securely.
-
----
-
-## 🔮 Future Enhancements
-
-Potential future improvements include:
-
+- Improved entity extraction and relationship accuracy.
+- Advanced graph-based retrieval and ranking.
 - Support for additional languages.
-- Improved entity and relationship extraction.
-- Advanced knowledge graph exploration.
-- Better document search and filtering.
-- User authentication.
-- Document management and sharing.
-- Cloud deployment.
-- Improved retrieval accuracy and response quality.
+- Enhanced document processing and file format support.
+- Improved evaluation of retrieval quality and answer accuracy.
 
 ---
 
-## 👨‍💻 Author
+## Security
+
+- API keys are managed through environment variables.
+- Environment files are excluded from version control.
+- Local database and uploaded document storage are excluded from Git.
+
+---
+
+## Author
 
 **Deepankar Singh**
 
-3 rd CSE Student at MNIT
+Computer Science and Engineering Undergraduate  
+Malaviya National Institute of Technology (MNIT), Jaipur
 
+- GitHub: [deepankarsingh106](https://github.com/deepankarsingh106)
 
 ---
 
+⭐ If you find this project interesting, consider giving the repository a star!
