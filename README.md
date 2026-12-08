@@ -290,6 +290,7 @@ Your application should now be running locally.
 ## Author
 
 **Deepankar Singh**
+
 CSE Student, MNIT, Jaipur.
 
 ---
