@@ -7,6 +7,7 @@ Stores:
 3. chat_messages - Conversation history and cited source references
 """
 
+import hashlib
 import json
 import sqlite3
 from pathlib import Path
@@ -354,9 +355,13 @@ def get_dashboard_stats():
 
 
 def _make_entity_id(name: str) -> str:
-    cleaned = "".join(ch.lower() if ch.isalnum() else "_" for ch in name.strip())
-    slug = "_".join(part for part in cleaned.split("_") if part)
-    return f"ent_{slug[:64]}" if slug else f"ent_{abs(hash(name))}"
+    normalized = " ".join(name.strip().lower().split())
+    ascii_slug = "".join(ch if ch.isascii() and ch.isalnum() else "_" for ch in normalized)
+    slug = "_".join(part for part in ascii_slug.split("_") if part)
+    short_hash = hashlib.sha1(normalized.encode("utf-8")).hexdigest()[:8]
+    if slug:
+        return f"ent_{slug[:48]}_{short_hash}"
+    return f"ent_{short_hash}"
 
 
 def save_document_graph_data(

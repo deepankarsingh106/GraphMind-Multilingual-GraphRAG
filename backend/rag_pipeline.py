@@ -14,7 +14,7 @@ import numpy as np
 import faiss
 from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
-import google.generativeai as genai
+from google import genai
 
 from database import STORAGE_DIR, get_chunks_by_ids
 
@@ -22,11 +22,12 @@ FAISS_INDEX_PATH = STORAGE_DIR / "faiss.index"
 EMBEDDING_MODEL_NAME = os.getenv(
     "EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2"
 )
-GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 # Lazy-loaded global instances so startup stays fast and models load once
 _embedding_model = None
 _faiss_index = None
+_genai_client = None
 
 
 def get_embedding_model() -> SentenceTransformer:
@@ -177,10 +178,89 @@ def search_similar_chunks(query: str, top_k: int = 4) -> list[dict]:
     return results
 
 
+def search_combined_chunks(
+    query: str, graph_context: dict | None = None, top_k: int = 4
+) -> list[dict]:
+    """
+    Combine direct vector search with entity-expanded vector search
+    so graph-discovered entities also pull supporting document chunks.
+    """
+    base_results = search_similar_chunks(query, top_k=top_k)
+    if not graph_context:
+        return base_results
+
+    entity_names = [
+        ent["name"]
+        for ent in graph_context.get("connectedEntities", [])[:4]
+        if ent.get("name")
+    ]
+    if not entity_names:
+        return base_results
+
+    expanded_query = f"{query} {' '.join(entity_names)}"
+    expanded_results = search_similar_chunks(expanded_query, top_k=top_k)
+
+    merged = {}
+    for item in base_results + expanded_results:
+        cid = item["chunk_id"]
+        if cid not in merged or item["score"] > merged[cid]["score"]:
+            merged[cid] = item
+
+    ranked = sorted(merged.values(), key=lambda x: x["score"], reverse=True)
+    return ranked[:top_k]
+
+
 def is_gemini_configured() -> bool:
     """Check whether a non-placeholder Gemini API key is set."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     return bool(api_key and api_key != "your_gemini_api_key_here")
+
+
+def get_gemini_client() -> genai.Client:
+    """Create or return a cached google-genai Client using GEMINI_API_KEY."""
+    global _genai_client
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not is_gemini_configured():
+        raise RuntimeError(
+            "GEMINI_API_KEY is not configured. Add it to backend/.env to enable Gemini responses."
+        )
+    if _genai_client is None:
+        _genai_client = genai.Client(api_key=api_key)
+    return _genai_client
+
+
+def call_gemini_interaction(prompt: str, system_instruction: str | None = None) -> str:
+    """Send a prompt to Gemini using the google-genai Interactions API."""
+    client = get_gemini_client()
+    model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL_NAME).strip() or "gemini-3.5-flash-lite"
+
+    kwargs = {
+        "model": model_name,
+        "input": prompt,
+    }
+    if system_instruction:
+        kwargs["system_instruction"] = system_instruction
+
+    interaction = client.interactions.create(**kwargs)
+
+    answer_text = (getattr(interaction, "output_text", None) or "").strip()
+    if not answer_text:
+        # Defensive fallback in case output_text is nested inside steps
+        for step in getattr(interaction, "steps", None) or []:
+            if getattr(step, "type", None) == "model_output":
+                for part in getattr(step, "content", None) or []:
+                    text_part = getattr(part, "text", None)
+                    if text_part:
+                        answer_text += text_part
+        answer_text = answer_text.strip()
+
+    if not answer_text:
+        errors = getattr(interaction, "errors", None)
+        if errors:
+            raise RuntimeError(f"Gemini interaction failed: {errors}")
+        raise RuntimeError("Gemini returned an empty response.")
+
+    return answer_text
 
 
 def generate_answer_with_gemini(
@@ -193,15 +273,6 @@ def generate_answer_with_gemini(
     Combine FAISS document chunks + NetworkX graph context and generate
     an answer in the user's selected language (English or Hindi) using Gemini.
     """
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not is_gemini_configured():
-        raise RuntimeError(
-            "GEMINI_API_KEY is not configured. Add it to backend/.env to enable Gemini responses."
-        )
-
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(GEMINI_MODEL_NAME)
-
     context_blocks = []
     for idx, item in enumerate(retrieved_chunks, start=1):
         context_blocks.append(
@@ -225,21 +296,19 @@ def generate_answer_with_gemini(
         else "English"
     )
 
+    system_instruction = (
+        "You are GraphMind, a multilingual GraphRAG document assistant. "
+        "Answer using the provided Knowledge Graph Context and Retrieved Document Context. "
+        f"Write your entire final answer in {target_language}, even if the source documents are in another language. "
+        "If the context lacks enough information, clearly state that in the requested language."
+    )
+
     prompt = (
-        "You are GraphMind, a multilingual GraphRAG document assistant.\n"
-        "Answer the user's question using the Knowledge Graph Context and Retrieved Document Context below.\n"
-        f"IMPORTANT: Write your entire final answer in {target_language}, even if the source documents are in another language.\n"
-        "If the provided context does not contain enough information, clearly state that in the requested language.\n"
-        "Keep the answer clear, accurate, and grounded in the context.\n\n"
         f"Knowledge Graph Context:\n{graph_context_text}\n\n"
         f"Retrieved Document Context:\n{vector_context_text}\n\n"
         f"Question: {question}\n\n"
         f"Answer in {target_language}:"
     )
 
-    response = model.generate_content(prompt)
-    answer_text = (response.text or "").strip()
-    if not answer_text:
-        raise RuntimeError("Gemini returned an empty response.")
-    return answer_text
+    return call_gemini_interaction(prompt, system_instruction=system_instruction)
 

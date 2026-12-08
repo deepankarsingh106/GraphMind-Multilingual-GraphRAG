@@ -39,18 +39,21 @@ from database import (  # noqa: E402
     update_document_status,
 )
 from rag_pipeline import (  # noqa: E402
+    EMBEDDING_MODEL_NAME,
     add_chunks_to_faiss,
     chunk_text,
     extract_text_from_file,
     generate_answer_with_gemini,
+    get_embedding_model,
     get_faiss_index,
     is_gemini_configured,
     remove_chunks_from_faiss,
-    search_similar_chunks,
+    search_combined_chunks,
 )
 from graph_builder import (  # noqa: E402
     delete_document_from_graph,
     extract_and_store_document_graph,
+    find_relevant_graph_context,
     get_knowledge_graph,
 )
 
@@ -100,6 +103,7 @@ def health_check():
         "status": "ok",
         "gemini_configured": is_gemini_configured(),
         "indexed_vectors": int(index.ntotal),
+        "embedding_model": EMBEDDING_MODEL_NAME,
     }
 
 
@@ -228,16 +232,34 @@ def ask_assistant(payload: QueryRequest):
     if not question:
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
 
-    retrieved = search_similar_chunks(question, top_k=4)
+    language = payload.language if payload.language in ("English", "Hindi") else "English"
+    embedding_model = get_embedding_model()
 
-    if not retrieved:
+    # Step 1: Identify entities & explore NetworkX knowledge graph relationships
+    graph_context = find_relevant_graph_context(
+        question, embedding_model=embedding_model
+    )
+
+    # Step 2: Combine graph-discovered entities with multilingual FAISS vector search
+    retrieved = search_combined_chunks(
+        question, graph_context=graph_context, top_k=4
+    )
+
+    if not retrieved and not graph_context.get("triples"):
         answer_text = (
-            "No indexed document content is available yet. Please upload a PDF or TXT document first."
+            "अभी कोई अनुक्रमित दस्तावेज़ उपलब्ध नहीं है। कृपया पहले एक PDF या TXT दस्तावेज़ अपलोड करें।"
+            if language == "Hindi"
+            else "No indexed document content is available yet. Please upload a PDF or TXT document first."
         )
         sources = []
     else:
         try:
-            answer_text = generate_answer_with_gemini(question, retrieved)
+            answer_text = generate_answer_with_gemini(
+                question,
+                retrieved,
+                graph_context=graph_context,
+                language=language,
+            )
         except Exception as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -257,8 +279,9 @@ def ask_assistant(payload: QueryRequest):
         "id": f"user-{uuid.uuid4().hex[:10]}",
         "role": "user",
         "text": question,
-        "language": payload.language,
+        "language": language,
         "sources": [],
+        "graphContext": None,
         "timestamp": display_time,
         "created_at": user_now.isoformat(),
     }
@@ -269,8 +292,9 @@ def ask_assistant(payload: QueryRequest):
         "id": f"ai-{uuid.uuid4().hex[:10]}",
         "role": "assistant",
         "text": answer_text,
-        "language": payload.language,
+        "language": language,
         "sources": sources,
+        "graphContext": graph_context,
         "timestamp": datetime.now().strftime("%I:%M %p").lstrip("0"),
         "created_at": assistant_now.isoformat(),
     }
@@ -283,6 +307,7 @@ def ask_assistant(payload: QueryRequest):
             "text": user_message["text"],
             "language": user_message["language"],
             "sources": [],
+            "graphContext": None,
             "timestamp": user_message["timestamp"],
         },
         "assistantMessage": {
@@ -291,6 +316,7 @@ def ask_assistant(payload: QueryRequest):
             "text": assistant_message["text"],
             "language": assistant_message["language"],
             "sources": assistant_message["sources"],
+            "graphContext": assistant_message["graphContext"],
             "timestamp": assistant_message["timestamp"],
         },
     }
