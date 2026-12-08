@@ -290,8 +290,6 @@ Your application should now be running locally.
 ## Author
 
 **Deepankar Singh**
-
-CSE Student, 
-Malaviya National Institute of Technology (MNIT), Jaipur.
+CSE Student, MNIT, Jaipur.
 
 ---
