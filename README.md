@@ -78,7 +78,7 @@ It enables users to upload documents, ask natural-language questions, retrieve r
 
 ---
 
-## Project Structure & Layout
+## 📂Project Structure & Layouts
 
 GraphMind follows a modular architecture that separates frontend components, backend services, and application logic. Each file has a specific responsibility, making the project easier to understand, maintain, and extend.
 
