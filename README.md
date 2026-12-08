@@ -6,7 +6,7 @@ It enables users to upload documents, ask natural-language questions, retrieve r
 
 ---
 
-## Key Features
+## ✨Features
 
 - **Document Management:** Upload and manage PDF and TXT documents.
 - **AI-Powered Assistant:** Ask questions and receive context-aware responses based on uploaded documents.
