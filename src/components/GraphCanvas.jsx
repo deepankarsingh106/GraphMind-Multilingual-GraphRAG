@@ -18,10 +18,11 @@ function EntityNode({ data, selected }) {
   const palette = ENTITY_CATEGORIES[data.category] || ENTITY_CATEGORIES.Concept;
   const isDimmed = data.isDimmed;
   const isConnectedNeighbor = data.isConnectedNeighbor;
+  const isPathMatched = data.isPathMatched;
 
   let borderColor = palette.border;
   let ringClass = '';
-  if (selected) {
+  if (selected || isPathMatched) {
     borderColor = '#818CF8';
     ringClass = 'ring-2 ring-[#818CF8]/40';
   } else if (isConnectedNeighbor) {
@@ -58,7 +59,7 @@ function EntityNode({ data, selected }) {
             {data.category}
           </span>
         </div>
-        {isConnectedNeighbor && !selected && (
+        {isConnectedNeighbor && !selected && !isPathMatched && (
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
         )}
       </div>
@@ -85,11 +86,26 @@ function GraphCanvasInner({
   searchQuery = '',
   onSearchChange,
   selectedCategory = 'All',
+  highlightedPath = null,
   compact = false,
 }) {
   const { fitView } = useReactFlow();
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const pathMatchedSet = useMemo(
+    () => new Set(highlightedPath?.matchedNodeIds || []),
+    [highlightedPath]
+  );
+  const pathNodeSet = useMemo(
+    () => new Set(highlightedPath?.highlightedNodeIds || []),
+    [highlightedPath]
+  );
+  const pathEdgeSet = useMemo(
+    () => new Set(highlightedPath?.highlightedEdgeIds || []),
+    [highlightedPath]
+  );
+  const hasActivePath = pathNodeSet.size > 0;
 
   const connectedNodeIds = useMemo(() => {
     const set = new Set();
@@ -117,11 +133,15 @@ function GraphCanvasInner({
         selectedCategory === 'All' || node.data.category === selectedCategory;
 
       const isSelected = node.id === selectedNodeId;
-      const isConnectedNeighbor = connectedNodeIds.has(node.id);
+      const isConnectedNeighbor =
+        connectedNodeIds.has(node.id) ||
+        (hasActivePath && pathNodeSet.has(node.id));
+      const isPathMatched = hasActivePath && pathMatchedSet.has(node.id);
 
       const dimmedByFilter = !matchesSearch || !matchesCategory;
-      const dimmedBySelection =
-        Boolean(selectedNodeId) && !isSelected && !isConnectedNeighbor;
+      const dimmedBySelection = selectedNodeId
+        ? !isSelected && !connectedNodeIds.has(node.id)
+        : hasActivePath && !pathNodeSet.has(node.id);
 
       return {
         ...node,
@@ -130,6 +150,7 @@ function GraphCanvasInner({
         data: {
           ...node.data,
           isConnectedNeighbor,
+          isPathMatched,
           isDimmed: dimmedByFilter || dimmedBySelection,
         },
       };
@@ -140,48 +161,67 @@ function GraphCanvasInner({
     connectedNodeIds,
     normalizedQuery,
     selectedCategory,
+    hasActivePath,
+    pathNodeSet,
+    pathMatchedSet,
   ]);
 
   const flowEdges = useMemo(() => {
     return edgesData.map((edge) => {
-      const isConnected =
+      const isSelectedEdge =
         selectedNodeId &&
         (edge.source === selectedNodeId || edge.target === selectedNodeId);
+      const isPathEdge = hasActivePath && pathEdgeSet.has(edge.id);
+      const isHighlighted = Boolean(isSelectedEdge || isPathEdge);
 
-      const dimEdge = Boolean(selectedNodeId) && !isConnected;
+      const dimEdge = selectedNodeId
+        ? !isSelectedEdge
+        : hasActivePath && !isPathEdge;
 
       return {
         ...edge,
         type: 'smoothstep',
-        animated: false,
+        animated: isPathEdge,
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: isConnected ? '#818CF8' : '#64748B',
+          color: isPathEdge
+            ? '#38BDF8'
+            : isSelectedEdge
+              ? '#818CF8'
+              : '#64748B',
           width: 15,
           height: 15,
         },
         style: {
-          stroke: isConnected ? '#818CF8' : '#334663',
-          strokeWidth: isConnected ? 2 : 1.5,
-          opacity: dimEdge ? 0.25 : 1,
+          stroke: isPathEdge
+            ? '#38BDF8'
+            : isSelectedEdge
+              ? '#818CF8'
+              : '#334663',
+          strokeWidth: isHighlighted ? 2.25 : 1.5,
+          opacity: dimEdge ? 0.2 : 1,
         },
         labelStyle: {
-          fill: isConnected ? '#F1F5F9' : '#94A3B8',
+          fill: isHighlighted ? '#F1F5F9' : '#94A3B8',
           fontSize: 11,
           fontWeight: 500,
-          opacity: dimEdge ? 0.3 : 1,
+          opacity: dimEdge ? 0.25 : 1,
         },
         labelBgStyle: {
           fill: '#151F32',
           fillOpacity: dimEdge ? 0.45 : 0.95,
-          stroke: isConnected ? '#818CF8' : '#263449',
+          stroke: isPathEdge
+            ? '#38BDF8'
+            : isSelectedEdge
+              ? '#818CF8'
+              : '#263449',
           strokeWidth: 1,
         },
         labelBgPadding: [6, 3],
         labelBgBorderRadius: 4,
       };
     });
-  }, [edgesData, selectedNodeId]);
+  }, [edgesData, selectedNodeId, hasActivePath, pathEdgeSet]);
 
   const handleNodeClick = useCallback(
     (_, node) => {

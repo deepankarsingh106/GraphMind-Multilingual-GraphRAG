@@ -1,10 +1,26 @@
+# Node.js
 node_modules/
 dist/
+
+# Environment variables
 .env
-backend/.venv/
+.env.*
+!.env.example
 backend/.env
-backend/storage/
-backend/uploads/
+backend/.env.*
+
+# Python
+backend/.venv/
 __pycache__/
 *.pyc
 
+# Project data
+backend/storage/
+backend/uploads/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

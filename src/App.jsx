@@ -56,9 +56,10 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
-  // Real Stage 2 Knowledge Graph state from NetworkX + SQLite
+  // Real Stage 2 & 3 Knowledge Graph state from NetworkX + SQLite
   const [graphNodes, setGraphNodes] = useState([]);
   const [graphEdges, setGraphEdges] = useState([]);
+  const [highlightedGraphPath, setHighlightedGraphPath] = useState(null);
   const [isRebuildingGraph, setIsRebuildingGraph] = useState(false);
 
   // AI Assistant state
@@ -160,6 +161,10 @@ export default function App() {
         result.assistantMessage,
       ]);
 
+      if (result.assistantMessage?.graphContext?.highlightedNodeIds?.length > 0) {
+        setHighlightedGraphPath(result.assistantMessage.graphContext);
+      }
+
       await refreshBackendData();
     } catch (err) {
       setChatMessages((prev) =>
@@ -178,10 +183,16 @@ export default function App() {
     try {
       await clearChatHistory();
       setChatMessages([]);
+      setHighlightedGraphPath(null);
       await refreshBackendData();
     } catch (err) {
       setAssistantError(err.message || 'Failed to clear chat history.');
     }
+  };
+
+  const handleInspectGraphPath = (graphContext) => {
+    setHighlightedGraphPath(graphContext);
+    setActivePage('graph');
   };
 
   const handleRebuildGraph = async () => {
@@ -274,6 +285,7 @@ export default function App() {
                 errorMessage={assistantError}
                 onSendMessage={handleSendMessage}
                 onClearChat={handleClearChat}
+                onInspectGraphPath={handleInspectGraphPath}
               />
             )}
 
@@ -286,6 +298,8 @@ export default function App() {
                 onRebuildGraph={handleRebuildGraph}
                 isRebuilding={isRebuildingGraph}
                 hasDocuments={documents.length > 0}
+                highlightedPath={highlightedGraphPath}
+                onClearHighlightedPath={() => setHighlightedGraphPath(null)}
               />
             )}
 

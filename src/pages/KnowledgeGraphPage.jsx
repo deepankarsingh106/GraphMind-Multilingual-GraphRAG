@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { RefreshCw, Network } from 'lucide-react';
+import { RefreshCw, Network, Sparkles, X } from 'lucide-react';
 import GraphCanvas from '../components/GraphCanvas';
 import NodeDetails from '../components/NodeDetails';
 import { ENTITY_CATEGORIES } from '../data/sampleData';
@@ -12,6 +12,8 @@ export default function KnowledgeGraphPage({
   onRebuildGraph,
   isRebuilding,
   hasDocuments,
+  highlightedPath,
+  onClearHighlightedPath,
 }) {
   const [selectedNodeId, setSelectedNodeId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -54,6 +56,12 @@ export default function KnowledgeGraphPage({
 
     return items;
   }, [selectedNode, nodes, edges]);
+
+  const hasHighlightedPath = Boolean(
+    highlightedPath &&
+      highlightedPath.highlightedNodeIds &&
+      highlightedPath.highlightedNodeIds.length > 0
+  );
 
   return (
     <div className="space-y-4">
@@ -124,7 +132,7 @@ export default function KnowledgeGraphPage({
         </div>
       </div>
 
-      {/* Main split view: React Flow canvas + right details panel */}
+      {/* Main split view: React Flow canvas + right explanation & details column */}
       {nodes.length === 0 ? (
         <div className="rounded-xl border border-[#263449] bg-[#151F32] px-6 py-16 text-center">
           <Network className="mx-auto h-8 w-8 text-[#94A3B8]" />
@@ -148,16 +156,76 @@ export default function KnowledgeGraphPage({
               searchQuery={searchQuery}
               onSearchChange={onSearchChange}
               selectedCategory={selectedCategory}
+              highlightedPath={highlightedPath}
             />
           </div>
 
-          <div className="lg:h-[calc(100vh-13rem)] lg:col-span-4 xl:col-span-3">
-            <NodeDetails
-              node={selectedNode}
-              connectedItems={connectedItems}
-              onSelectConnected={(id) => setSelectedNodeId(id)}
-              onClose={() => setSelectedNodeId(null)}
-            />
+          <div className="flex flex-col gap-4 lg:h-[calc(100vh-13rem)] lg:col-span-4 xl:col-span-3">
+            {/* Graph Explanation Panel when an answer path is highlighted */}
+            {hasHighlightedPath && (
+              <div className="rounded-xl border border-[#818CF8]/35 bg-[#151F32] p-4 space-y-3 shrink-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#818CF8]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Graph Explanation</span>
+                  </div>
+                  {onClearHighlightedPath && (
+                    <button
+                      type="button"
+                      onClick={onClearHighlightedPath}
+                      className="rounded p-0.5 text-[#94A3B8] hover:bg-[#1B2940] hover:text-[#F1F5F9]"
+                      aria-label="Clear highlighted answer path"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {highlightedPath.explanation && (
+                  <p className="text-xs leading-relaxed text-[#94A3B8]">
+                    {highlightedPath.explanation}
+                  </p>
+                )}
+
+                {highlightedPath.triples?.length > 0 && (
+                  <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                    {highlightedPath.triples.map((triple, idx) => (
+                      <div
+                        key={`${triple.sourceId}-${triple.targetId}-${idx}`}
+                        className="flex flex-wrap items-center gap-1 rounded-md border border-[#263449] bg-[#0F172A] px-2 py-1 text-[11px]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setSelectedNodeId(triple.sourceId)}
+                          className="font-medium text-[#F1F5F9] hover:text-[#818CF8]"
+                        >
+                          {triple.source}
+                        </button>
+                        <span className="text-[#38BDF8]">
+                          → {triple.relationship} →
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedNodeId(triple.targetId)}
+                          className="font-medium text-[#F1F5F9] hover:text-[#818CF8]"
+                        >
+                          {triple.target}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="min-h-0 flex-1">
+              <NodeDetails
+                node={selectedNode}
+                connectedItems={connectedItems}
+                onSelectConnected={(id) => setSelectedNodeId(id)}
+                onClose={() => setSelectedNodeId(null)}
+              />
+            </div>
           </div>
         </div>
       )}

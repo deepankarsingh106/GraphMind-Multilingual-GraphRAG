@@ -14,6 +14,7 @@ export default function AssistantPage({
   errorMessage,
   onSendMessage,
   onClearChat,
+  onInspectGraphPath,
 }) {
   const bottomRef = useRef(null);
 
@@ -26,17 +27,38 @@ export default function AssistantPage({
   return (
     <div className="flex h-[calc(100vh-8.5rem)] min-h-[500px] flex-col overflow-hidden rounded-xl border border-[#263449] bg-[#151F32]">
       {/* Top bar inside chat container */}
-      <div className="flex items-center justify-between border-b border-[#263449] bg-[#0F172A]/60 px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263449] bg-[#0F172A]/60 px-4 py-3 sm:px-5">
         <div>
           <h2 className="text-sm font-semibold text-[#F1F5F9]">
             GraphMind AI Assistant
           </h2>
           <p className="text-xs text-[#94A3B8]">
-            Ask questions grounded in your uploaded PDF and TXT documents.
+            Multilingual GraphRAG — ask in English or Hindi across all documents.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Quick English / Hindi answer language toggle */}
+          <div className="inline-flex rounded-lg border border-[#263449] bg-[#0B1120] p-0.5 text-xs">
+            {['English', 'Hindi'].map((lang) => {
+              const active = language === lang;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => onLanguageChange(lang)}
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                    active
+                      ? 'bg-[#818CF8]/20 text-[#818CF8]'
+                      : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                  }`}
+                >
+                  {lang === 'Hindi' ? 'हिन्दी' : 'English'}
+                </button>
+              );
+            })}
+          </div>
+
           {messages.length > 0 && (
             <button
               type="button"
@@ -58,10 +80,14 @@ export default function AssistantPage({
               <MessageSquare className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-base font-semibold text-[#F1F5F9]">
-              Welcome to GraphMind Assistant
+              {language === 'Hindi'
+                ? 'GraphMind असिस्टेंट में आपका स्वागत है'
+                : 'Welcome to GraphMind Assistant'}
             </h3>
             <p className="mt-1.5 text-sm text-[#94A3B8]">
-              Upload documents and ask questions to retrieve grounded answers with source references.
+              {language === 'Hindi'
+                ? 'अंग्रेज़ी या हिन्दी दस्तावेज़ों से जुड़े प्रश्न पूछें और ग्राफ़ संदर्भ के साथ उत्तर प्राप्त करें।'
+                : 'Ask questions in English or Hindi to combine Knowledge Graph paths with FAISS document retrieval.'}
             </p>
 
             {/* Three sample questions */}
@@ -81,13 +107,21 @@ export default function AssistantPage({
         ) : (
           <div className="mx-auto max-w-3xl space-y-6">
             {messages.map((msg) => (
-              <ChatMessage key={msg.id} message={msg} />
+              <ChatMessage
+                key={msg.id}
+                message={msg}
+                onInspectGraphPath={onInspectGraphPath}
+              />
             ))}
 
             {isLoading && (
               <div className="flex items-center gap-2.5 text-xs text-[#94A3B8]">
                 <Loader2 className="h-4 w-4 animate-spin text-[#818CF8]" />
-                <span>Searching documents and generating answer...</span>
+                <span>
+                  {language === 'Hindi'
+                    ? 'ग्राफ़ और दस्तावेज़ खोजे जा रहे हैं...'
+                    : 'Searching graph paths and document vectors...'}
+                </span>
               </div>
             )}
             <div ref={bottomRef} />
