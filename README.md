@@ -269,7 +269,7 @@ Your application should now be running locally.
 
 ---
 
-## Future Improvements
+## 🚀Future Improvements
 
 - Improved entity extraction and relationship accuracy.
 - Advanced graph-based retrieval and ranking.
