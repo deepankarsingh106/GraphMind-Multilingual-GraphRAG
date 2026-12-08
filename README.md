@@ -291,10 +291,8 @@ Your application should now be running locally.
 
 **Deepankar Singh**
 
-Computer Science and Engineering Undergraduate  
-Malaviya National Institute of Technology (MNIT), Jaipur
-
-- GitHub: [deepankarsingh106](https://github.com/deepankarsingh106)
+CSE Student, 
+Malaviya National Institute of Technology (MNIT), Jaipur.
 
 ---
 
