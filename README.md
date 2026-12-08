@@ -295,5 +295,3 @@ CSE Student,
 Malaviya National Institute of Technology (MNIT), Jaipur.
 
 ---
-
-⭐ If you find this project interesting, consider giving the repository a star!
