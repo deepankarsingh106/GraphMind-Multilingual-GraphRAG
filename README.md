@@ -140,6 +140,7 @@ GraphMind/
 ├── vite.config.js
 └── README.md
 ```
+![GraphMind](./GraphMind.svg)
 
 ---
 
