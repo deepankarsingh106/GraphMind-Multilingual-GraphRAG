@@ -75,6 +75,9 @@ It enables users to upload documents, ask natural-language questions, retrieve r
                   v
               USER
 ```
+
+![GraphMind](./USER.svg)
+
 [![Architecture diagram of deepankarsingh106/graphmind-multilingual-graphrag](https://gitdiagram.com/deepankarsingh106/graphmind-multilingual-graphrag/diagram.png)](https://gitdiagram.com/deepankarsingh106/graphmind-multilingual-graphrag?utm_source=readme&utm_medium=picture)
 
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/deepankarsingh106/graphmind-multilingual-graphrag?utm_source=readme&utm_medium=badge)
